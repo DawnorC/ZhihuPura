@@ -5,6 +5,7 @@ import { pageTitleBar } from '../view/NavigationChrome';
  */
 import { webview } from '@kit.ArkWeb';
 import { WebPageParam } from '../view/NavHelper';
+import { interceptAppLink } from '../view/DeepLink';
 
 @Component
 export struct WebPage {
@@ -17,6 +18,7 @@ export struct WebPage {
     HdsNavDestination() {
       Stack() {
         Web({ src: this.url, controller: this.webController })
+          .onLoadIntercept((event) => interceptAppLink(this.getUIContext(), this.pathStack, event.data))
           .width('100%')
           .height('100%')
           .onControllerAttached(() => {

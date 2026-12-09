@@ -1,6 +1,11 @@
 {
   "routerMap": [
     {
+      "name": "video",
+      "buildFunction": "VideoBuilder",
+      "pageSourceFile": "src/main/ets/pages/VideoPage.ets"
+    },
+    {
       "name": "content",
       "buildFunction": "ContentBuilder",
       "pageSourceFile": "src/main/ets/pages/ContentPage.ets"

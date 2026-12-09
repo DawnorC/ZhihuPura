@@ -1,12 +1,23 @@
-import { ConfigurationConstant, UIAbility } from '@kit.AbilityKit';
+import { ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 
 const DOMAIN = 0x0000;
 
 export default class DefaultAbility extends UIAbility {
-  onCreate(): void {
+  onCreate(want: Want): void {
+    this.receiveLink(want);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+  }
+
+  onNewWant(want: Want): void {
+    this.receiveLink(want);
+  }
+
+  private receiveLink(want: Want): void {
+    if (want.uri) {
+      AppStorage.setOrCreate('pendingDeepLink', want.uri);
+    }
   }
 
   onDestroy(): void {

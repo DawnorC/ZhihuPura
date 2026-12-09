@@ -34,6 +34,7 @@
         "startWindowIcon": "$media:app_icon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
+        "launchType": "singleton",
         "skills": [
           {
             "entities": [
@@ -41,6 +42,31 @@
             ],
             "actions": [
               "ohos.want.action.home"
+            ]
+          },
+          {
+            "entities": ["entity.system.browsable"],
+            "actions": ["ohos.want.action.viewData"],
+            "uris": [{ "scheme": "zhihupura" }]
+          },
+          {
+            "entities": ["entity.system.browsable"],
+            "actions": ["ohos.want.action.viewData"],
+            "uris": [{ "scheme": "zhihu" }]
+          },
+          {
+            "entities": ["entity.system.browsable"],
+            "actions": ["ohos.want.action.viewData"],
+            "uris": [
+              { "scheme": "https", "host": "www.zhihu.com", "pathRegex": "(questions?|answers?|pins?|people|org|zvideos?)/.*" },
+              { "scheme": "http", "host": "www.zhihu.com", "pathRegex": "(questions?|answers?|pins?|people|org|zvideos?)/.*" },
+              { "scheme": "https", "host": "zhihu.com", "pathRegex": "(questions?|answers?|pins?|people|org|zvideos?)/.*" },
+              { "scheme": "http", "host": "zhihu.com", "pathRegex": "(questions?|answers?|pins?|people|org|zvideos?)/.*" },
+              { "scheme": "https", "host": "zhuanlan.zhihu.com", "pathStartWith": "p/" },
+              { "scheme": "http", "host": "zhuanlan.zhihu.com", "pathStartWith": "p/" },
+              { "scheme": "https", "host": "daily.zhihu.com", "pathStartWith": "story/" },
+              { "scheme": "https", "host": "daily.zhihu.com.cn", "pathStartWith": "story/" },
+              { "scheme": "https", "host": "link.zhihu.com" }
             ]
           }
         ]

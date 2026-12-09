@@ -41,6 +41,12 @@ export interface WebPageParam {
   title: string;
 }
 
+export interface VideoPageParam {
+  videoId: string;
+  contentId: string;
+  contentType: string;
+}
+
 export const APP_COLOR_BLUE: string = '#0066FF';
 export const APP_COLOR_BG: string = '#F5F6F7';
 export const APP_COLOR_CARD: string = '#FFFFFF';

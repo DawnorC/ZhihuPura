@@ -6,6 +6,7 @@ import { pageTitleBar, MINI_TITLE_BAR_HEIGHT } from '../view/NavigationChrome';
 import { webview } from '@kit.ArkWeb';
 import { HistoryStore, ZhihuApi, ZhihuDailyDetail } from '@ohos/common';
 import { loadReaderDocument, updateReaderTopInset } from '../view/ReaderDocument';
+import { interceptAppLink } from '../view/DeepLink';
 import { LoadingView, ErrorView } from '../view/Widgets';
 import { DailyStoryPageParam } from '../view/NavHelper';
 
@@ -91,6 +92,7 @@ export struct DailyStoryPage {
     HdsNavDestination() {
       Stack() {
         Web({ src: 'about:blank', controller: this.webController, renderMode: RenderMode.SYNC_RENDER })
+          .onLoadIntercept((event) => interceptAppLink(this.getUIContext(), this.pathStack, event.data))
           .width('100%')
           .height(LayoutPolicy.matchParent)
           .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.BOTTOM])

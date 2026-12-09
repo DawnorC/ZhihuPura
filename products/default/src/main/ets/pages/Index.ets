@@ -13,6 +13,8 @@ import { DailyTab } from '../view/DailyTab';
 import { MineTab } from '../view/MineTab';
 import { createGlassMaterial, MINI_TITLE_BAR_HEIGHT, spatialTitleBar } from '../view/NavigationChrome';
 import { syncCookiesToWebView, APP_COLOR_BLUE, APP_COLOR_CARD, APP_COLOR_SECONDARY } from '../view/NavHelper';
+import { showToast } from '../view/NavHelper';
+import { openZhihuLink } from '../view/DeepLink';
 
 const TAB_TITLES: string[] = ['首页', '关注', '热榜', '日报', '我的'];
 const TAB_ICONS: Resource[] = [
@@ -35,6 +37,8 @@ struct Index {
   @State refreshTab: number = -1;
   @State refreshRequest: number = 0;
   @State private feedSessionReady: boolean = false;
+  @StorageLink('pendingDeepLink') @Watch('consumeDeepLink') private pendingDeepLink: string = '';
+  private navigationReady: boolean = false;
   private tabScrollers: Scroller[] = [new Scroller(), new Scroller(), new Scroller(), new Scroller(), new Scroller()];
   private readonly dockMaterial = createGlassMaterial();
   private mainWindow?: window.Window;
@@ -98,7 +102,19 @@ struct Index {
       })
       .finally((): void => {
         this.feedSessionReady = true;
+        this.consumeDeepLink();
       });
+  }
+
+  private consumeDeepLink(): void {
+    if (!this.navigationReady || !this.feedSessionReady || !this.pendingDeepLink) {
+      return;
+    }
+    const uri = this.pendingDeepLink;
+    this.pendingDeepLink = '';
+    if (!openZhihuLink(this.pathStack, uri)) {
+      showToast(this.getUIContext(), '暂不支持此链接');
+    }
   }
 
   aboutToDisappear(): void {
@@ -285,6 +301,10 @@ struct Index {
     }, this.getTitleInset()))
     .bindToScrollable([this.tabScrollers[this.currentTab]])
     .mode(NavigationMode.Stack)
+    .onAppear((): void => {
+      this.navigationReady = true;
+      this.consumeDeepLink();
+    })
     .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP])
     .backgroundColor(APP_COLOR_CARD)
   }

@@ -237,6 +237,25 @@ export class ZhihuHttp {
     return this.request(http.RequestMethod.POST, url, body, sign);
   }
 
+  public async videoPlayInfo(videoId: string, contentId: string, contentType: string): Promise<string> {
+    if (!/^\d+$/.test(videoId) || !/^\d+$/.test(contentId) || !/^(answer|article)$/.test(contentType)) {
+      throw new Error('视频信息无效');
+    }
+    await this.ensureDevice();
+    const session = ZhihuSession.getInstance();
+    const url = 'https://www.zhihu.com/api/v4/video/play_info?r=' + videoId;
+    const body = JSON.stringify({ content_id: contentId, content_type_str: contentType, video_id: videoId,
+      scene_code: 'answer_detail_web', is_only_video: true });
+    const headers = this.buildHeaders(url, body, true, 'application/json', session);
+    headers['x-app-za'] = 'OS=webplayer';
+    headers['x-referer'] = '';
+    const response = await this.send(http.RequestMethod.POST, url, body, headers, session, 20000);
+    if (response.status < 200 || response.status >= 300) {
+      throw new ZhihuHttpError(response.status, '视频地址获取失败，请重试');
+    }
+    return response.text;
+  }
+
   public delete(url: string, sign: boolean): Promise<ZhihuHttpResponse> {
     return this.request(http.RequestMethod.DELETE, url, null, sign);
   }

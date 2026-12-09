@@ -10,6 +10,7 @@ export { ZhihuHttp, ZhihuHttpError, ZhihuHttpResponse, ZHIHU_WEB_UA, ZHIHU_APP_U
   from './src/main/ets/zhihu/ZhihuHttp';
 
 export { ZhihuContentType } from './src/main/ets/zhihu/ZhihuContentType';
+export { fetchZhihuVideoUrl } from './src/main/ets/zhihu/ZhihuVideo';
 
 export { ZhihuApi, ZhihuSearchFilters } from './src/main/ets/zhihu/ZhihuApi';
 export {

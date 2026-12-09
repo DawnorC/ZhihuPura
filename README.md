@@ -29,6 +29,18 @@ devecocli run --module default
 
 多个设备在线时，通过 `--device` 指定调试目标。签名、SDK 路径和设备设置按本机环境配置。
 
+## 应用间跳转
+
+支持通过 Deep Linking 打开问题、回答、文章、想法、用户主页、知乎视频与日报。冷启动会等待登录缓存恢复后进入目标页，运行中收到链接会在当前应用实例内打开。
+
+- 回答 `zhihupura://answer/回答ID` 或 `https://www.zhihu.com/question/问题ID/answer/回答ID`
+- 问题 `zhihupura://question/问题ID`
+- 文章 `zhihupura://article/文章ID` 或 `https://zhuanlan.zhihu.com/p/文章ID`
+- 用户 `zhihupura://people/用户标识`
+- 想法 `zhihupura://pin/想法ID`，日报 `zhihupura://story/日报ID`
+
+兼容 `zhihu://` 协议及知乎分享的跳转链接。其他应用可用 `ohos.want.action.viewData` 和上述 URI 唤起本应用。HTTPS 链接按系统 Deep Linking 匹配，受系统默认打开方式影响，多个应用匹配时可显示选择框。正文或内置网页中点击其他应用的协议链接时，会调用系统打开对应应用，无法打开时显示提示。
+
 ## 工程结构
 
 - `AppScope/` 保存应用级配置与图标资源。

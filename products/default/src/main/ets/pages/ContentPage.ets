@@ -15,7 +15,9 @@ import {
   answerActionCount, answerVoteText, buildAnswerSection
 } from '../view/AnswerDocument';
 import { AnswerSequence } from '../view/AnswerSequence';
+import { interceptAppLink } from '../view/DeepLink';
 import { loadReaderDocument, updateReaderTopInset } from '../view/ReaderDocument';
+import { READER_VIDEO_ORIGIN, READER_VIDEO_SCRIPT, READER_VIDEO_STYLE } from '../view/ReaderVideo';
 import {
   HistoryStore,
   ZhihuApi,
@@ -28,6 +30,7 @@ import {
 import { LoadingView, ErrorView } from '../view/Widgets';
 import {
   ContentPageParam,
+  VideoPageParam,
   CommentsPageParam,
   PeoplePageParam,
   QuestionPageParam,
@@ -158,7 +161,8 @@ export struct ContentPage {
       'if(lazy)image.loading="lazy";image.decoding="async";image.removeAttribute("srcset");' +
       'const width=Number(image.getAttribute("data-rawwidth"));const height=Number(image.getAttribute("data-rawheight"));' +
       'if(width>0&&height>0&&!image.hasAttribute("width")&&!image.hasAttribute("height")){' +
-      'image.width=width;image.height=height;}if(source)image.src=source;}}';
+      'image.width=width;image.height=height;}if(source)image.src=source;}prepareReaderVideos(container);}' +
+      'const readerVideoContentId=' + JSON.stringify(content.id) + ';' + READER_VIDEO_SCRIPT;
     const answer = this.kind === 'answer';
     const last = this.renderedIds[this.renderedIds.length - 1];
     const retryLink = this.endRetry && last ?
@@ -170,7 +174,7 @@ export struct ContentPage {
       ');' : 'prepareReaderImages(document,false);';
     return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=3">' +
-      '<style>' + css + (answer ? ANSWER_DOCUMENT_STYLE : '') + '</style></head><body>' + readerBody +
+      '<style>' + css + READER_VIDEO_STYLE + (answer ? ANSWER_DOCUMENT_STYLE : '') + '</style></head><body>' + readerBody +
       '<script>' + script + readerScript + '</script></body></html>';
   }
 
@@ -584,8 +588,18 @@ export struct ContentPage {
 
   private interceptAnswerAction(request: WebResourceRequest): boolean {
     const url = request.getRequestUrl();
+    if (url.startsWith(READER_VIDEO_ORIGIN)) {
+      const video = /^(\d+)\/(\d+)$/.exec(url.substring(READER_VIDEO_ORIGIN.length));
+      if (video && request.isMainFrame() && request.isRequestGesture() && !this.isLoading &&
+        (this.loadedAnswers.has(video[1]) || this.content?.id === video[1])) {
+        const params: VideoPageParam = { videoId: video[2], contentId: video[1],
+          contentType: this.kind === 'article' ? 'article' : 'answer' };
+        this.pathStack.pushPathByName('video', params);
+      }
+      return true;
+    }
     if (!url.startsWith(ANSWER_ACTION_ORIGIN)) {
-      return false;
+      return interceptAppLink(this.getUIContext(), this.pathStack, request);
     }
     const match = /^(\d+)\/([a-z]+)$/.exec(url.substring(ANSWER_ACTION_ORIGIN.length));
     if (match && this.kind === 'answer' && this.documentReady && request.isMainFrame() && request.isRequestGesture()) {
